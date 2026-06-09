@@ -1,0 +1,155 @@
+<div class="invoice-container">
+  <div class="invoice-card">
+
+    <!-- Card header -->
+    <div class="card-header">
+      <h2>New Invoice</h2>
+      <p>Complete the fields below and click <strong>Create Invoice</strong> to submit to Zoho.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <!-- ── Customer ─────────────────────────────────── -->
+      <section class="form-section">
+        <h3 class="section-label">Customer</h3>
+
+        <div class="form-group">
+          <label for="customer_id">
+            Customer ID <span class="required">*</span>
+            <span class="hint">Find this in Zoho Invoice → Contacts → select a customer → copy the ID from the URL</span>
+          </label>
+          <input
+            id="customer_id"
+            type="text"
+            formControlName="customer_id"
+            placeholder="e.g. 1234567890"
+            class="form-control"
+            [class.is-invalid]="form.get('customer_id')?.invalid && form.get('customer_id')?.touched"
+          />
+          @if (form.get('customer_id')?.invalid && form.get('customer_id')?.touched) {
+            <span class="field-error">Customer ID is required</span>
+          }
+        </div>
+      </section>
+
+      <!-- ── Line Items ──────────────────────────────── -->
+      <section class="form-section">
+        <h3 class="section-label">Line Items</h3>
+
+        <div class="items-grid">
+          <!-- Column headers -->
+          <div class="grid-header">
+            <span>Description</span>
+            <span>Rate (€)</span>
+            <span>Qty</span>
+            <span>Line Total</span>
+            <span></span>
+          </div>
+
+          <!-- Dynamic item rows -->
+          <div formArrayName="line_items">
+            @for (item of lineItems.controls; track $index) {
+              <div [formGroupName]="$index" class="grid-row">
+
+                <div class="cell">
+                  <input
+                    type="text"
+                    formControlName="name"
+                    placeholder="Item description"
+                    class="form-control"
+                    [class.is-invalid]="item.get('name')?.invalid && item.get('name')?.touched"
+                  />
+                  @if (item.get('name')?.invalid && item.get('name')?.touched) {
+                    <span class="field-error">Required</span>
+                  }
+                </div>
+
+                <div class="cell">
+                  <input
+                    type="number"
+                    formControlName="rate"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                    class="form-control"
+                    [class.is-invalid]="item.get('rate')?.invalid && item.get('rate')?.touched"
+                  />
+                  @if (item.get('rate')?.invalid && item.get('rate')?.touched) {
+                    <span class="field-error">Must be ≥ 0</span>
+                  }
+                </div>
+
+                <div class="cell">
+                  <input
+                    type="number"
+                    formControlName="quantity"
+                    placeholder="1"
+                    min="1"
+                    class="form-control"
+                    [class.is-invalid]="item.get('quantity')?.invalid && item.get('quantity')?.touched"
+                  />
+                  @if (item.get('quantity')?.invalid && item.get('quantity')?.touched) {
+                    <span class="field-error">Must be ≥ 1</span>
+                  }
+                </div>
+
+                <div class="cell line-total">
+                  €{{ ((item.value.rate ?? 0) * (item.value.quantity ?? 0)).toFixed(2) }}
+                </div>
+
+                <div class="cell remove-cell">
+                  <button
+                    type="button"
+                    class="btn-remove"
+                    (click)="removeItem($index)"
+                    [disabled]="lineItems.length === 1"
+                    title="Remove row"
+                    aria-label="Remove item"
+                  >✕</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <button type="button" class="btn-add" (click)="addItem()">
+          + Add Line Item
+        </button>
+      </section>
+
+      <!-- ── Subtotal ────────────────────────────────── -->
+      <div class="subtotal-bar">
+        <span class="subtotal-label">Subtotal (ex. tax)</span>
+        <span class="subtotal-value">€{{ subtotal.toFixed(2) }}</span>
+      </div>
+
+      <!-- ── Status Messages ─────────────────────────── -->
+      @if (successMessage) {
+        <div class="alert alert-success" role="alert">
+          <strong>✓</strong> {{ successMessage }}
+        </div>
+      }
+      @if (errorMessage) {
+        <div class="alert alert-error" role="alert">
+          <strong>✗</strong> {{ errorMessage }}
+        </div>
+      }
+
+      <!-- ── Submit ──────────────────────────────────── -->
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="isSubmitting"
+        >
+          @if (isSubmitting) {
+            <span class="spinner"></span> Creating…
+          } @else {
+            Create Invoice
+          }
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

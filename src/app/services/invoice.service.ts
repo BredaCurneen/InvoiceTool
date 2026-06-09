@@ -1,0 +1,90 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+// ── Invoice types ─────────────────────────────────────────────────────────────
+
+export interface LineItem {
+  name: string;
+  rate: number;
+  quantity: number;
+}
+
+export interface InvoicePayload {
+  customer_id: string;
+  line_items: LineItem[];
+}
+
+export interface InvoiceResponse {
+  message: string;
+  invoice: {
+    invoice_id: string;
+    invoice_number: string;
+    status: string;
+    total: number;
+    [key: string]: unknown;
+  };
+}
+
+// ── Customer (contact) types ──────────────────────────────────────────────────
+
+export interface BillingAddress {
+  address?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  country?: string;
+}
+
+export interface ContactPerson {
+  first_name: string;
+  last_name?: string;
+  email: string;
+}
+
+export interface CreateCustomerPayload {
+  contact_name: string;
+  company_name?: string;
+  billing_address?: BillingAddress;
+  contact_persons: ContactPerson[];
+}
+
+export interface CreateCustomerResponse {
+  code: number;
+  message: string;
+  contact: {
+    contact_id: string;
+    contact_name: string;
+    company_name?: string;
+    status: string;
+    [key: string]: unknown;
+  };
+}
+
+// ── Service ───────────────────────────────────────────────────────────────────
+
+@Injectable({ providedIn: 'root' })
+export class InvoiceService {
+  // Update if backend runs on a different host/port
+  private readonly API_URL = 'http://localhost:3000';
+
+  constructor(private http: HttpClient) {}
+
+  createInvoice(payload: InvoicePayload): Observable<InvoiceResponse> {
+    return this.http
+      .post<InvoiceResponse>(`${this.API_URL}/invoices/create`, payload)
+      .pipe(catchError(this.handleError));
+  }
+
+  createCustomer(payload: CreateCustomerPayload): Observable<CreateCustomerResponse> {
+    return this.http
+      .post<CreateCustomerResponse>(`${this.API_URL}/customers/create`, payload)
+      .pipe(catchError(this.handleError));
+  }
+
+  private handleError(err: HttpErrorResponse): Observable<never> {
+    const message = (err.error as { error?: string })?.error ?? err.message ?? 'Unknown error';
+    return throwError(() => new Error(message));
+  }
+}
