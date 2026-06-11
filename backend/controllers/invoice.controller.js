@@ -1,4 +1,5 @@
 const invoiceService = require('../services/invoice.service');
+const xmlService = require('../services/xml.service');
 
 /**
  * POST /invoices/create
@@ -44,4 +45,56 @@ async function createInvoice(req, res) {
   }
 }
 
-module.exports = { createInvoice };
+/**
+ * GET /invoices/get/:invoiceNumber
+ * Returns the full Zoho invoice JSON for the given invoice number.
+ * 404 if no matching invoice is found in Zoho.
+ */
+async function getInvoice(req, res) {
+  const { invoiceNumber } = req.params;
+
+  if (!invoiceNumber?.trim()) {
+    return res.status(400).json({ error: 'Invoice number is required' });
+  }
+
+  try {
+    const invoice = await invoiceService.getInvoice(invoiceNumber.trim());
+
+    if (!invoice) {
+      return res.status(404).json({
+        error: `No invoice found with number "${invoiceNumber.trim()}"`,
+      });
+    }
+
+    res.json(invoice);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+/**
+ * GET /invoices/xml/:invoiceId
+ * Fetches the invoice from Zoho by its internal ID, converts to EN16931 UBL XML,
+ * and returns it as application/xml with a Content-Disposition attachment header.
+ */
+async function getInvoiceXml(req, res) {
+  const { invoiceId } = req.params;
+
+  if (!invoiceId?.trim()) {
+    return res.status(400).json({ error: 'Invoice ID is required' });
+  }
+
+  try {
+    const xml = await xmlService.getInvoiceXml(invoiceId.trim());
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="invoice-${invoiceId.trim()}.xml"`,
+    );
+    res.send(xml);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = { createInvoice, getInvoice, getInvoiceXml };

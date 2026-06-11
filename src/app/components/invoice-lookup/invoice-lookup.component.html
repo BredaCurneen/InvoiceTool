@@ -1,0 +1,107 @@
+<div class="lookup-container">
+  <div class="lookup-card">
+
+    <!-- ── Header ─────────────────────────────────────────── -->
+    <div class="card-header">
+      <h2>Invoice Lookup</h2>
+      <p>Enter an invoice number to retrieve the full details from Zoho.</p>
+    </div>
+
+    <!-- ── Search Form ─────────────────────────────────────── -->
+    <div class="search-section">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="search-form">
+
+        <div class="search-input-group">
+          <label for="invoiceNumber" class="sr-only">Invoice Number</label>
+          <input
+            id="invoiceNumber"
+            type="text"
+            formControlName="invoiceNumber"
+            placeholder="e.g. INV-000001"
+            class="form-control search-input"
+            [class.is-invalid]="form.get('invoiceNumber')?.invalid && form.get('invoiceNumber')?.touched"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-search" [disabled]="isLoading">
+            @if (isLoading) {
+              <span class="spinner"></span>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            }
+            {{ isLoading ? 'Searching…' : 'Search' }}
+          </button>
+        </div>
+
+        @if (form.get('invoiceNumber')?.invalid && form.get('invoiceNumber')?.touched) {
+          <span class="field-error">Invoice number is required</span>
+        }
+
+      </form>
+    </div>
+
+    <!-- ── Error ───────────────────────────────────────────── -->
+    @if (errorMessage) {
+      <div class="result-body">
+        <div class="alert alert-error" role="alert">
+          <strong>✗</strong> {{ errorMessage }}
+        </div>
+      </div>
+    }
+
+    <!-- ── Result ──────────────────────────────────────────── -->
+    @if (result) {
+      <div class="result-body">
+
+        <!-- Summary panel -->
+        <div class="summary-panel">
+          <div class="summary-header">
+            <span class="summary-invoice-number">{{ result.invoice_number }}</span>
+            <span class="status-badge" [class]="statusClass(result.status)">
+              {{ result.status }}
+            </span>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">Customer</span>
+              <span class="summary-value">{{ result.customer_name || '—' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Invoice Date</span>
+              <span class="summary-value">{{ result.date || '—' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Due Date</span>
+              <span class="summary-value">{{ result.due_date || '—' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Total</span>
+              <span class="summary-value">
+                {{ result.currency_code }} {{ result.total | number:'1.2-2' }}
+              </span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Balance Due</span>
+              <span class="summary-value" [class.balance-overdue]="(result.balance ?? 0) > 0">
+                {{ result.currency_code }} {{ result.balance | number:'1.2-2' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Raw JSON -->
+        <div class="json-section">
+          <div class="json-header">
+            <span class="json-label">Full Response</span>
+            <span class="json-hint">Raw Zoho API payload</span>
+          </div>
+          <pre class="json-block">{{ resultJson }}</pre>
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>

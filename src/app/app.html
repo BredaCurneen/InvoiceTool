@@ -12,7 +12,9 @@
     <h1>{{ title }}</h1>
 
     <nav class="app-nav">
-      <a routerLink="/invoices" routerLinkActive="nav-active">New Invoice</a>
+      <a routerLink="/invoices" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact: true}">New Invoice</a>
+      <a routerLink="/invoices/lookup" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact: true}">Lookup</a>
+      <a routerLink="/invoices/xml" routerLinkActive="nav-active">XML Export</a>
       <a routerLink="/customers/create" routerLinkActive="nav-active">New Customer</a>
     </nav>
   </div>

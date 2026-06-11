@@ -1,0 +1,81 @@
+<div class="lookup-container">
+  <div class="lookup-card">
+
+    <!-- ── Header ─────────────────────────────────────────── -->
+    <div class="card-header">
+      <h2>Invoice XML Export</h2>
+      <p>Enter an invoice number to download an EN16931-compliant UBL XML file.</p>
+    </div>
+
+    <!-- ── Search Form ─────────────────────────────────────── -->
+    <div class="search-section">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="search-form">
+
+        <div class="search-input-group">
+          <label for="invoiceNumber" class="sr-only">Invoice Number</label>
+          <input
+            id="invoiceNumber"
+            type="text"
+            formControlName="invoiceNumber"
+            placeholder="e.g. INV-000001"
+            class="search-input"
+            [class.is-invalid]="form.get('invoiceNumber')?.invalid && form.get('invoiceNumber')?.touched"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-search" [disabled]="isLoading">
+            @if (isLoading) {
+              <span class="spinner"></span>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="21 15 21 21 15 21"/>
+                <path d="M3 3l18 18M21 3l-9 9"/>
+                <path d="M3 9v12h6"/>
+              </svg>
+            }
+            {{ isLoading ? 'Generating…' : 'Get XML' }}
+          </button>
+        </div>
+
+        @if (form.get('invoiceNumber')?.invalid && form.get('invoiceNumber')?.touched) {
+          <span class="field-error">Invoice number is required</span>
+        }
+
+      </form>
+    </div>
+
+    <!-- ── Error ───────────────────────────────────────────── -->
+    @if (errorMessage) {
+      <div class="result-body">
+        <div class="alert alert-error" role="alert">
+          <strong>✗</strong> {{ errorMessage }}
+        </div>
+      </div>
+    }
+
+    <!-- ── Result ──────────────────────────────────────────── -->
+    @if (xml) {
+      <div class="result-body">
+
+        <div class="xml-section">
+          <div class="xml-header">
+            <div class="xml-meta">
+              <span class="xml-label">UBL 2.1 / EN16931</span>
+              <span class="xml-filename">{{ invoiceNumber }}.xml</span>
+            </div>
+            <button class="btn-download" (click)="downloadXml()" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Download
+            </button>
+          </div>
+          <pre class="xml-block">{{ xml }}</pre>
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>

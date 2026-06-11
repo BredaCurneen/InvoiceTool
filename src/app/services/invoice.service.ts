@@ -62,6 +62,23 @@ export interface CreateCustomerResponse {
   };
 }
 
+// ── Invoice lookup types ──────────────────────────────────────────────────────
+
+export interface InvoiceLookupResult {
+  invoice_id: string;
+  invoice_number: string;
+  date: string;
+  due_date?: string;
+  status: string;
+  customer_id: string;
+  customer_name: string;
+  total: number;
+  balance: number;
+  currency_code: string;
+  line_items?: unknown[];
+  [key: string]: unknown;
+}
+
 // ── Service ───────────────────────────────────────────────────────────────────
 
 @Injectable({ providedIn: 'root' })
@@ -80,6 +97,22 @@ export class InvoiceService {
   createCustomer(payload: CreateCustomerPayload): Observable<CreateCustomerResponse> {
     return this.http
       .post<CreateCustomerResponse>(`${this.API_URL}/customers/create`, payload)
+      .pipe(catchError(this.handleError));
+  }
+
+  lookupInvoice(invoiceNumber: string): Observable<InvoiceLookupResult> {
+    return this.http
+      .get<InvoiceLookupResult>(
+        `${this.API_URL}/invoices/get/${encodeURIComponent(invoiceNumber)}`,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  getInvoiceXml(invoiceId: string): Observable<string> {
+    return this.http
+      .get(`${this.API_URL}/invoices/xml/${encodeURIComponent(invoiceId)}`, {
+        responseType: 'text',
+      })
       .pipe(catchError(this.handleError));
   }
 

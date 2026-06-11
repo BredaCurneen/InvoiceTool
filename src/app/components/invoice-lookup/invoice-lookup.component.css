@@ -1,0 +1,312 @@
+/* ── Layout ──────────────────────────────────────────────── */
+
+.lookup-container {
+  display: flex;
+  justify-content: center;
+}
+
+.lookup-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 860px;
+  overflow: hidden;
+}
+
+/* ── Card header ─────────────────────────────────────────── */
+
+.card-header {
+  background: linear-gradient(135deg, #e8072d 0%, #9b0a1e 100%);
+  color: white;
+  padding: 1.5rem 2rem;
+}
+
+.card-header h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.card-header p {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+/* ── Search section ──────────────────────────────────────── */
+
+.search-section {
+  padding: 1.5rem 2rem;
+  border-bottom: 1.5px solid #f0f2f5;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.search-input-group {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.65rem 0.875rem;
+  border: 1.5px solid #dde1e7;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #1a1a2e;
+  background: #fafbfc;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #e8072d;
+  box-shadow: 0 0 0 3px rgba(232, 7, 45, 0.12);
+  background: #fff;
+}
+
+.search-input.is-invalid {
+  border-color: #e8072d;
+  background: #fff8f9;
+}
+
+.field-error {
+  font-size: 0.75rem;
+  color: #e8072d;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.btn-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, #e8072d 0%, #9b0a1e 100%);
+  color: white;
+  border: none;
+  padding: 0.65rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s, transform 0.1s;
+  box-shadow: 0 2px 8px rgba(232, 7, 45, 0.3);
+}
+
+.btn-search:not(:disabled):hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-search:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Result body ─────────────────────────────────────────── */
+
+.result-body {
+  padding: 1.5rem 2rem;
+}
+
+/* ── Alerts ──────────────────────────────────────────────── */
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.alert-error {
+  background: #fff0f2;
+  border: 1.5px solid #e8072d;
+  color: #9b0a1e;
+}
+
+/* ── Summary panel ───────────────────────────────────────── */
+
+.summary-panel {
+  border: 1.5px solid #eaedf1;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: #f7f8fa;
+  border-bottom: 1.5px solid #eaedf1;
+}
+
+.summary-invoice-number {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  letter-spacing: 0.01em;
+}
+
+/* ── Status badges ───────────────────────────────────────── */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  letter-spacing: 0.04em;
+}
+
+.status-paid     { background: #edfbf3; color: #1a6e3e; }
+.status-sent     { background: #eff6ff; color: #1d4ed8; }
+.status-draft    { background: #f3f4f6; color: #4b5563; }
+.status-overdue  { background: #fff0f2; color: #9b0a1e; }
+.status-void     { background: #f3f4f6; color: #6b7280; }
+.status-partial  { background: #fff7ed; color: #c2410c; }
+.status-default  { background: #f3f4f6; color: #4b5563; }
+
+/* ── Summary grid ────────────────────────────────────────── */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.25rem;
+  border-right: 1px solid #eaedf1;
+}
+
+.summary-item:last-child {
+  border-right: none;
+}
+
+.summary-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #999;
+  font-weight: 600;
+}
+
+.summary-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.balance-overdue {
+  color: #e8072d;
+}
+
+/* ── JSON section ────────────────────────────────────────── */
+
+.json-section {
+  border: 1.5px solid #eaedf1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.json-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: #f7f8fa;
+  border-bottom: 1.5px solid #eaedf1;
+}
+
+.json-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #555;
+}
+
+.json-hint {
+  font-size: 0.72rem;
+  color: #aaa;
+}
+
+.json-block {
+  margin: 0;
+  padding: 1.25rem;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  font-family: 'Cascadia Code', 'Consolas', 'Fira Code', 'Monaco', monospace;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 520px;
+  white-space: pre;
+}
+
+/* ── Spinner ─────────────────────────────────────────────── */
+
+.spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .search-section,
+  .result-body {
+    padding: 1.25rem 1rem;
+  }
+
+  .search-input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-search {
+    justify-content: center;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .summary-item {
+    border-right: none;
+    border-bottom: 1px solid #eaedf1;
+  }
+}
