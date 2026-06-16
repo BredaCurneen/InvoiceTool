@@ -8,5 +8,5 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './app.css',
 })
 export class App {
-  title = 'Zoho Invoice App';
+  title = 'Invoice App';
 }
