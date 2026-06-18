@@ -150,7 +150,7 @@
 
                 <div class="cell line-total">
                   {{ form.get('invoice_currency')?.value }}
-                  {{ ((item.value.rate ?? 0) * (item.value.quantity ?? 0)).toFixed(2) }}
+                  {{ (((item.value.rate ?? 0) * (item.value.quantity ?? 0)) * (1 + (item.value.tax_rate ?? 0) / 100)).toFixed(2) }}
                 </div>
 
                 <div class="cell remove-cell">

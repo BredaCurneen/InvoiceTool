@@ -29,6 +29,8 @@ export class InvoiceFormComponent {
     { value: 'Z',  label: 'Z – Zero-rated' },
     { value: 'E',  label: 'E – Exempt' },
     { value: 'AE', label: 'AE – Reverse Charge' },
+    { value: 'K',  label: 'K – Intra-community supply' },
+    { value: 'O',  label: 'O – Outside scope of VAT' },
   ];
 
   constructor(

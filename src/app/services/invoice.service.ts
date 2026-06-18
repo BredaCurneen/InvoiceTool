@@ -10,7 +10,7 @@ export interface LineItem {
   rate: number;
   quantity: number;
   tax_rate: number;
-  tax_category: 'S' | 'Z' | 'E' | 'AE';
+  tax_category: 'S' | 'Z' | 'E' | 'AE' | 'K' | 'O';
 }
 
 export interface InvoicePayload {
@@ -68,6 +68,14 @@ export interface CreateCustomerResponse {
 
 // ── Invoice lookup types ──────────────────────────────────────────────────────
 
+export interface ZohoLineItem {
+  name: string;
+  rate: number;
+  quantity: number;
+  tax_percentage?: number;
+  [key: string]: unknown;
+}
+
 export interface InvoiceLookupResult {
   invoice_id: string;
   invoice_number: string;
@@ -79,7 +87,7 @@ export interface InvoiceLookupResult {
   total: number;
   balance: number;
   currency_code: string;
-  line_items?: unknown[];
+  line_items?: ZohoLineItem[];
   [key: string]: unknown;
 }
 
@@ -112,11 +120,13 @@ export class InvoiceService {
       .pipe(catchError(this.handleError));
   }
 
-  getInvoiceXml(invoiceId: string): Observable<string> {
+  getInvoiceXml(invoiceId: string, lineItems: LineItem[]): Observable<string> {
     return this.http
-      .get(`${this.API_URL}/invoices/xml/${encodeURIComponent(invoiceId)}`, {
-        responseType: 'text',
-      })
+      .post(
+        `${this.API_URL}/invoices/xml/${encodeURIComponent(invoiceId)}`,
+        { line_items: lineItems },
+        { responseType: 'text' },
+      )
       .pipe(catchError(this.handleError));
   }
 

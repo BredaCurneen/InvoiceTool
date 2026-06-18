@@ -41,9 +41,16 @@ export class InvoiceXmlLookupComponent {
     this.invoiceService
       .lookupInvoice(invoiceNumber)
       .pipe(
-        switchMap((invoice: InvoiceLookupResult) =>
-          this.invoiceService.getInvoiceXml(invoice.invoice_id),
-        ),
+        switchMap((invoice: InvoiceLookupResult) => {
+          const lineItems = (invoice.line_items ?? []).map(item => ({
+            name: item.name,
+            rate: item.rate,
+            quantity: item.quantity,
+            tax_rate: item.tax_percentage ?? 0,
+            tax_category: 'S' as const,
+          }));
+          return this.invoiceService.getInvoiceXml(invoice.invoice_id, lineItems);
+        }),
       )
       .subscribe({
         next: (xmlString: string) => {
