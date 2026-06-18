@@ -4,15 +4,18 @@ const xmlService = require('../services/xml.service');
 /**
  * POST /invoices/create
  * Body: {
- *   "customer_id": "string",          // Zoho numeric customer ID
+ *   "customer_id": "string",
+ *   "invoice_currency": "EUR",          // optional, defaults to EUR
+ *   "tax_point_date": "2026-06-11",     // optional ISO date
  *   "line_items": [
- *     { "name": "string", "rate": number, "quantity": number }
+ *     { "name": "string", "rate": number, "quantity": number,
+ *       "tax_rate": number, "tax_category": "S"|"Z"|"E"|"AE" }
  *   ]
  * }
  */
 async function createInvoice(req, res) {
   try {
-    const { customer_id, line_items } = req.body;
+    const { customer_id, invoice_currency, tax_point_date, line_items } = req.body;
 
     if (!customer_id) {
       return res.status(400).json({ error: 'customer_id is required' });
@@ -32,9 +35,17 @@ async function createInvoice(req, res) {
       if (!item.quantity || item.quantity < 1) {
         return res.status(400).json({ error: `line_items[${i}].quantity must be >= 1` });
       }
+      if (item.tax_rate !== undefined && (item.tax_rate < 0 || item.tax_rate > 100)) {
+        return res.status(400).json({ error: `line_items[${i}].tax_rate must be between 0 and 100` });
+      }
     }
 
-    const invoice = await invoiceService.createInvoice({ customer_id, line_items });
+    const invoice = await invoiceService.createInvoice({
+      customer_id,
+      invoice_currency: invoice_currency || 'EUR',
+      tax_point_date: tax_point_date || undefined,
+      line_items,
+    });
 
     res.status(201).json({
       message: 'Invoice created successfully',

@@ -9,10 +9,14 @@ export interface LineItem {
   name: string;
   rate: number;
   quantity: number;
+  tax_rate: number;
+  tax_category: 'S' | 'Z' | 'E' | 'AE';
 }
 
 export interface InvoicePayload {
   customer_id: string;
+  invoice_currency: string;
+  tax_point_date?: string;
   line_items: LineItem[];
 }
 

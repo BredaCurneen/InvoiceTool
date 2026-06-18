@@ -22,26 +22,38 @@ export class InvoiceFormComponent {
   successMessage = '';
   errorMessage = '';
 
+  readonly currencies = ['EUR', 'GBP', 'USD', 'CHF', 'SEK', 'NOK', 'DKK'];
+
+  readonly taxCategories = [
+    { value: 'S',  label: 'S – Standard' },
+    { value: 'Z',  label: 'Z – Zero-rated' },
+    { value: 'E',  label: 'E – Exempt' },
+    { value: 'AE', label: 'AE – Reverse Charge' },
+  ];
+
   constructor(
     private fb: FormBuilder,
     private invoiceService: InvoiceService,
   ) {
     this.form = this.fb.group({
       customer_id: ['', Validators.required],
+      invoice_currency: ['EUR', Validators.required],
+      tax_point_date: [''],
       line_items: this.fb.array([this.buildLineItem()]),
     });
   }
 
-  // Convenience getter so the template can access the FormArray
   get lineItems(): FormArray {
     return this.form.get('line_items') as FormArray;
   }
 
   buildLineItem(): FormGroup {
     return this.fb.group({
-      name: ['', Validators.required],
-      rate: [0, [Validators.required, Validators.min(0)]],
-      quantity: [1, [Validators.required, Validators.min(1)]],
+      name:         ['', Validators.required],
+      rate:         [0,  [Validators.required, Validators.min(0)]],
+      quantity:     [1,  [Validators.required, Validators.min(1)]],
+      tax_rate:     [23, [Validators.required, Validators.min(0), Validators.max(100)]],
+      tax_category: ['S', Validators.required],
     });
   }
 
@@ -55,11 +67,21 @@ export class InvoiceFormComponent {
     }
   }
 
-  // Live subtotal shown in the summary row
   get subtotal(): number {
     return this.lineItems.controls.reduce((sum, ctrl) => {
       return sum + (ctrl.value.rate ?? 0) * (ctrl.value.quantity ?? 0);
     }, 0);
+  }
+
+  get vatTotal(): number {
+    return this.lineItems.controls.reduce((sum, ctrl) => {
+      const lineAmt = (ctrl.value.rate ?? 0) * (ctrl.value.quantity ?? 0);
+      return sum + lineAmt * ((ctrl.value.tax_rate ?? 0) / 100);
+    }, 0);
+  }
+
+  get grandTotal(): number {
+    return this.subtotal + this.vatTotal;
   }
 
   onSubmit(): void {
@@ -87,7 +109,7 @@ export class InvoiceFormComponent {
   }
 
   private resetForm(): void {
-    this.form.reset({ customer_id: '', line_items: [] });
+    this.form.reset({ customer_id: '', invoice_currency: 'EUR', tax_point_date: '' });
     this.lineItems.clear();
     this.lineItems.push(this.buildLineItem());
   }

@@ -32,6 +32,35 @@
         </div>
       </section>
 
+      <!-- ── Invoice Details ────────────────────────── -->
+      <section class="form-section">
+        <h3 class="section-label">Invoice Details</h3>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label for="invoice_currency">Currency <span class="required">*</span></label>
+            <select id="invoice_currency" formControlName="invoice_currency" class="form-control">
+              @for (c of currencies; track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tax_point_date">
+              Tax Point Date
+              <span class="hint">Date of supply — defaults to today if left blank</span>
+            </label>
+            <input
+              id="tax_point_date"
+              type="date"
+              formControlName="tax_point_date"
+              class="form-control"
+            />
+          </div>
+        </div>
+      </section>
+
       <!-- ── Line Items ──────────────────────────────── -->
       <section class="form-section">
         <h3 class="section-label">Line Items</h3>
@@ -40,8 +69,10 @@
           <!-- Column headers -->
           <div class="grid-header">
             <span>Description</span>
-            <span>Rate (€)</span>
+            <span>Rate</span>
             <span>Qty</span>
+            <span>VAT %</span>
+            <span>Category</span>
             <span>Line Total</span>
             <span></span>
           </div>
@@ -75,7 +106,7 @@
                     [class.is-invalid]="item.get('rate')?.invalid && item.get('rate')?.touched"
                   />
                   @if (item.get('rate')?.invalid && item.get('rate')?.touched) {
-                    <span class="field-error">Must be ≥ 0</span>
+                    <span class="field-error">≥ 0</span>
                   }
                 </div>
 
@@ -89,12 +120,37 @@
                     [class.is-invalid]="item.get('quantity')?.invalid && item.get('quantity')?.touched"
                   />
                   @if (item.get('quantity')?.invalid && item.get('quantity')?.touched) {
-                    <span class="field-error">Must be ≥ 1</span>
+                    <span class="field-error">≥ 1</span>
                   }
                 </div>
 
+                <div class="cell">
+                  <input
+                    type="number"
+                    formControlName="tax_rate"
+                    placeholder="23"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    class="form-control"
+                    [class.is-invalid]="item.get('tax_rate')?.invalid && item.get('tax_rate')?.touched"
+                  />
+                  @if (item.get('tax_rate')?.invalid && item.get('tax_rate')?.touched) {
+                    <span class="field-error">0–100</span>
+                  }
+                </div>
+
+                <div class="cell">
+                  <select formControlName="tax_category" class="form-control">
+                    @for (cat of taxCategories; track cat.value) {
+                      <option [value]="cat.value">{{ cat.label }}</option>
+                    }
+                  </select>
+                </div>
+
                 <div class="cell line-total">
-                  €{{ ((item.value.rate ?? 0) * (item.value.quantity ?? 0)).toFixed(2) }}
+                  {{ form.get('invoice_currency')?.value }}
+                  {{ ((item.value.rate ?? 0) * (item.value.quantity ?? 0)).toFixed(2) }}
                 </div>
 
                 <div class="cell remove-cell">
@@ -107,6 +163,7 @@
                     aria-label="Remove item"
                   >✕</button>
                 </div>
+
               </div>
             }
           </div>
@@ -117,10 +174,28 @@
         </button>
       </section>
 
-      <!-- ── Subtotal ────────────────────────────────── -->
-      <div class="subtotal-bar">
-        <span class="subtotal-label">Subtotal (ex. tax)</span>
-        <span class="subtotal-value">€{{ subtotal.toFixed(2) }}</span>
+      <!-- ── Totals ──────────────────────────────────── -->
+      <div class="totals-panel">
+        <div class="totals-table">
+          <div class="totals-row">
+            <span class="totals-label">Subtotal (ex. VAT)</span>
+            <span class="totals-value">
+              {{ form.get('invoice_currency')?.value }} {{ subtotal.toFixed(2) }}
+            </span>
+          </div>
+          <div class="totals-row">
+            <span class="totals-label">VAT</span>
+            <span class="totals-value">
+              {{ form.get('invoice_currency')?.value }} {{ vatTotal.toFixed(2) }}
+            </span>
+          </div>
+          <div class="totals-row grand">
+            <span class="totals-label">Total (incl. VAT)</span>
+            <span class="totals-value grand">
+              {{ form.get('invoice_currency')?.value }} {{ grandTotal.toFixed(2) }}
+            </span>
+          </div>
+        </div>
       </div>
 
       <!-- ── Status Messages ─────────────────────────── -->

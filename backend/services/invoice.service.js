@@ -10,8 +10,13 @@ function zohoApiUrl() {
 /**
  * Creates an invoice in Zoho Invoice.
  *
- * @param {object} invoiceData  - { customer_id: string, line_items: LineItem[] }
- * @typedef {{ name: string, rate: number, quantity: number }} LineItem
+ * @param {object} invoiceData
+ * @param {string} invoiceData.customer_id
+ * @param {string} [invoiceData.invoice_currency]  ISO 4217 currency code, e.g. "EUR"
+ * @param {string} [invoiceData.tax_point_date]    ISO date string; mapped to Zoho's date field
+ * @param {Array}  invoiceData.line_items
+ *   Each item: { name, rate, quantity, tax_rate?, tax_category? }
+ *   tax_rate (0-100) is mapped to Zoho's tax_percentage field.
  */
 async function createInvoice(invoiceData) {
   const orgId = process.env.ZOHO_ORG_ID;
@@ -21,8 +26,22 @@ async function createInvoice(invoiceData) {
 
   const token = await getValidAccessToken();
 
+  // Map frontend fields to Zoho's expected field names.
+  // tax_rate → tax_percentage; invoice_currency → currency_code; tax_point_date → date.
+  const zohoPayload = {
+    customer_id: invoiceData.customer_id,
+    currency_code: invoiceData.invoice_currency || 'EUR',
+    ...(invoiceData.tax_point_date ? { date: invoiceData.tax_point_date } : {}),
+    line_items: (invoiceData.line_items || []).map(item => ({
+      name: item.name,
+      rate: item.rate,
+      quantity: item.quantity,
+      ...(item.tax_rate !== undefined ? { tax_percentage: item.tax_rate } : {}),
+    })),
+  };
+
   // Zoho Invoice API v3 expects the payload as a URL-encoded JSONString field
-  const body = new URLSearchParams({ JSONString: JSON.stringify(invoiceData) });
+  const body = new URLSearchParams({ JSONString: JSON.stringify(zohoPayload) });
 
   const { data } = await axios.post(
     `${zohoApiUrl()}/invoice/v3/invoices`,

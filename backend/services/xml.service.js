@@ -19,6 +19,26 @@ function zohoApiUrl() {
 
 
 /**
+ * Derives the EN16931 tax category code from Zoho's tax_name and tax_percentage.
+ *
+ * Zoho does not return structured category data, so we infer from the tax name:
+ *   "exempt" / "vat exempt"  → E  (Exempt from VAT)
+ *   "reverse"                → AE (Intra-community / reverse charge)
+ *   percentage > 0           → S  (Standard rate)
+ *   everything else          → Z  (Zero-rated)
+ *
+ * @param {string|undefined} taxName  Zoho line item tax_name field
+ * @param {number}           taxPct   Zoho line item tax_percentage field
+ * @returns {'S'|'Z'|'E'|'AE'}
+ */
+function deriveTaxCategory(taxName, taxPct) {
+  const name = (taxName || '').toLowerCase();
+  if (name.includes('reverse')) return 'AE';
+  if (name.includes('exempt')) return 'E';
+  return taxPct > 0 ? 'S' : 'Z';
+}
+
+/**
  * Maps a Zoho Invoice API response object to the EN16931 UBL invoice data model
  * expected by @e-invoice-eu/core's InvoiceService.generate().
  *
@@ -30,13 +50,19 @@ function mapZohoToUbl(invoice) {
   const taxTotal = +(invoice.tax_total ?? 0);
   const total = +(invoice.total ?? 0);
 
-  const taxCategory = taxTotal > 0 && subTotal > 0
-    ? { id: 'S', pct: ((taxTotal / subTotal) * 100).toFixed(2) }
-    : { id: 'Z', pct: '0' };
+  // Derive the dominant invoice-level tax category from the first line item that has tax.
+  const firstTaxedLine = (invoice.line_items || []).find(l => (l.tax_percentage ?? 0) > 0);
+  const invoiceTaxCategoryId = firstTaxedLine
+    ? deriveTaxCategory(firstTaxedLine.tax_name, firstTaxedLine.tax_percentage)
+    : 'Z';
+  const invoiceTaxPct = taxTotal > 0 && subTotal > 0
+    ? ((taxTotal / subTotal) * 100).toFixed(2)
+    : '0';
 
   const lines = (invoice.line_items || []).map((item, i) => {
     const lineAmount = (+(item.item_total ?? item.rate * item.quantity)).toFixed(2);
     const taxPct = +(item.tax_percentage ?? 0);
+    const catId = deriveTaxCategory(item.tax_name, taxPct);
     return {
       'cbc:ID': String(i + 1),
       'cbc:InvoicedQuantity': String(item.quantity ?? 1),
@@ -46,7 +72,7 @@ function mapZohoToUbl(invoice) {
       'cac:Item': {
         'cbc:Name': item.name || 'Item',
         'cac:ClassifiedTaxCategory': {
-          'cbc:ID': taxPct > 0 ? 'S' : 'Z',
+          'cbc:ID': catId,
           'cbc:Percent': String(taxPct),
           'cac:TaxScheme': { 'cbc:ID': 'VAT' },
         },
@@ -122,8 +148,8 @@ function mapZohoToUbl(invoice) {
           'cbc:TaxAmount': taxTotal.toFixed(2),
           'cbc:TaxAmount@currencyID': currency,
           'cac:TaxCategory': {
-            'cbc:ID': taxCategory.id,
-            'cbc:Percent': taxCategory.pct,
+            'cbc:ID': invoiceTaxCategoryId,
+            'cbc:Percent': invoiceTaxPct,
             'cac:TaxScheme': { 'cbc:ID': 'VAT' },
           },
         }],
