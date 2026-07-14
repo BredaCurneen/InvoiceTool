@@ -1,6 +1,6 @@
 const invoiceService = require('../services/invoice.service');
 const xmlService = require('../services/xml.service');
-const { computeEN16931Totals } = xmlService;
+const { computeEn16931Totals } = xmlService;
 
 /**
  * Computes EN16931-required tax subtotals and monetary totals from front-end line items.
@@ -103,8 +103,8 @@ async function createInvoice(req, res) {
       }
     }
 
-    // *** computeEN16931Totals call site 1: POST /invoices/create ***
-    const totals = computeEN16931Totals(line_items);
+    // *** computeEn16931Totals call site 1: POST /invoices/create ***
+    const totals = computeEn16931Totals(line_items);
 
     const invoice = await invoiceService.createInvoice({
       customer_id,
@@ -120,6 +120,7 @@ async function createInvoice(req, res) {
       totals,
     });
   } catch (err) {
+    console.error('[POST /invoices/create]', err);
     res.status(500).json({ error: err.message });
   }
 }
@@ -147,6 +148,7 @@ async function getInvoice(req, res) {
 
     res.json(invoice);
   } catch (err) {
+    console.error('[GET /invoices/get]', err);
     res.status(500).json({ error: err.message });
   }
 }
@@ -175,8 +177,8 @@ async function getInvoiceXml(req, res) {
   }
 
   try {
-    // *** computeEN16931Totals call site 2: POST /invoices/xml/:invoiceId ***
-    // xmlService.getInvoiceXml calls computeEN16931Totals(frontendLines) internally.
+    // *** computeEn16931Totals call site 2: POST /invoices/xml/:invoiceId ***
+    // xmlService.getInvoiceXml calls computeEn16931Totals(frontendLines) internally.
     const xml = await xmlService.getInvoiceXml(invoiceId.trim(), line_items);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader(
@@ -185,8 +187,27 @@ async function getInvoiceXml(req, res) {
     );
     res.send(xml);
   } catch (err) {
+    console.error('[POST /invoices/xml]', err);
     res.status(500).json({ error: err.message });
   }
 }
 
-module.exports = { createInvoice, getInvoice, getInvoiceXml };
+/**
+ * GET /invoices/by-customer/:customerId
+ * Returns all Zoho invoices for the given customer ID.
+ */
+async function getInvoicesByCustomer(req, res) {
+  const { customerId } = req.params;
+  if (!customerId?.trim()) {
+    return res.status(400).json({ error: 'customerId is required' });
+  }
+  try {
+    const invoices = await invoiceService.getInvoicesByCustomer(customerId.trim());
+    res.json({ invoices });
+  } catch (err) {
+    console.error('[GET /invoices/by-customer]', err);
+    res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = { createInvoice, getInvoice, getInvoiceXml, getInvoicesByCustomer };

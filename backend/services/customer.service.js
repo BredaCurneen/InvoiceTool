@@ -66,4 +66,29 @@ async function createCustomer(payload) {
   return data;
 }
 
-module.exports = { createCustomer };
+async function getCustomers() {
+  const orgId = process.env.ZOHO_ORG_ID;
+  if (!orgId || orgId === 'your_org_id_here') {
+    throw new Error('ZOHO_ORG_ID is not configured in .env');
+  }
+
+  const token = await getValidAccessToken();
+  if (!token) {
+    throw new Error('Could not obtain a valid Zoho access token — check ZOHO_REFRESH_TOKEN in .env');
+  }
+
+  const { data } = await axios.get(`${zohoInvoiceUrl()}/contacts`, {
+    params: { organization_id: orgId, contact_type: 'customer' },
+    headers: { Authorization: `Zoho-oauthtoken ${token}` },
+  });
+
+  if (data.code !== 0) {
+    const err = new Error(data.message || `Zoho returned error code ${data.code} while listing customers`);
+    err.zohoCode = data.code;
+    throw err;
+  }
+
+  return data.contacts ?? [];
+}
+
+module.exports = { createCustomer, getCustomers };

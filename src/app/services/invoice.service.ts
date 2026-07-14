@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 
 // ── Invoice types ─────────────────────────────────────────────────────────────
 
@@ -66,6 +66,25 @@ export interface CreateCustomerResponse {
   };
 }
 
+// ── Customer list types ───────────────────────────────────────────────────────
+
+export interface Customer {
+  contact_id: string;
+  contact_name: string;
+  email?: string;
+  company_name?: string;
+  status?: string;
+}
+
+export interface CustomerInvoice {
+  invoice_id: string;
+  invoice_number: string;
+  date: string;
+  status: string;
+  total: number;
+  currency_code: string;
+}
+
 // ── Invoice lookup types ──────────────────────────────────────────────────────
 
 export interface ZohoLineItem {
@@ -118,6 +137,26 @@ export class InvoiceService {
         `${this.API_URL}/invoices/get/${encodeURIComponent(invoiceNumber)}`,
       )
       .pipe(catchError(this.handleError));
+  }
+
+  getCustomers(): Observable<Customer[]> {
+    return this.http
+      .get<{ contacts: Customer[] }>(`${this.API_URL}/customers`)
+      .pipe(
+        map(res => res.contacts ?? []),
+        catchError(this.handleError),
+      );
+  }
+
+  getInvoicesByCustomer(customerId: string): Observable<CustomerInvoice[]> {
+    return this.http
+      .get<{ invoices: CustomerInvoice[] }>(
+        `${this.API_URL}/invoices/by-customer/${encodeURIComponent(customerId)}`,
+      )
+      .pipe(
+        map(res => res.invoices ?? []),
+        catchError(this.handleError),
+      );
   }
 
   getInvoiceXml(invoiceId: string, lineItems: LineItem[]): Observable<string> {

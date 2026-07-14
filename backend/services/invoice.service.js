@@ -25,23 +25,38 @@ async function createInvoice(invoiceData) {
   }
 
   const token = await getValidAccessToken();
+  if (!token) {
+    throw new Error('Could not obtain a valid Zoho access token — check ZOHO_REFRESH_TOKEN in .env');
+  }
 
-  // Map frontend fields to Zoho's expected field names.
-  // tax_rate → tax_percentage; invoice_currency → currency_code; tax_point_date → date.
   const zohoPayload = {
     customer_id: invoiceData.customer_id,
     currency_code: invoiceData.invoice_currency || 'EUR',
     ...(invoiceData.tax_point_date ? { date: invoiceData.tax_point_date } : {}),
-    line_items: (invoiceData.line_items || []).map(item => ({
-      name: item.name,
-      rate: item.rate,
-      quantity: item.quantity,
-      ...(item.tax_rate !== undefined ? { tax_percentage: item.tax_rate } : {}),
-    })),
+line_items: (invoiceData.line_items || []).map(item => {
+  const rate     = Number(item.rate)     || 0;
+  const quantity = Number(item.quantity) || 1;
+  const taxRate  = (item.tax_rate !== undefined && item.tax_rate !== null)
+    ? Number(item.tax_rate)
+    : undefined;
+
+  const hasTax   = taxRate !== undefined && taxRate > 0;
+  const netTotal = rate * quantity;
+
+  return {
+    name:       item.name,
+    rate,
+    quantity,
+    item_total: +netTotal.toFixed(2),
+    ...(hasTax ? { tax_percentage: taxRate, tax_type: 'tax' } : {})
+  };
+}),
+
   };
 
-  // Zoho Invoice API v3 expects the payload as a URL-encoded JSONString field
   const body = new URLSearchParams({ JSONString: JSON.stringify(zohoPayload) });
+
+  console.log('Zoho createInvoice payload:', JSON.stringify(zohoPayload, null, 2));
 
   const { data } = await axios.post(
     `${zohoApiUrl()}/invoice/v3/invoices`,
@@ -54,6 +69,8 @@ async function createInvoice(invoiceData) {
       },
     }
   );
+
+  console.log("ZOHO RESPONSE:", JSON.stringify(data, null, 2));
 
   // Zoho returns code 0 for success
   if (data.code !== 0) {
@@ -112,4 +129,27 @@ async function getInvoice(invoiceNumber) {
   return detailRes.data.invoice;
 }
 
-module.exports = { createInvoice, getInvoice };
+async function getInvoicesByCustomer(customerId) {
+  const orgId = process.env.ZOHO_ORG_ID;
+  if (!orgId || orgId === 'your_org_id_here') {
+    throw new Error('ZOHO_ORG_ID is not set in .env');
+  }
+
+  const token = await getValidAccessToken();
+  if (!token) {
+    throw new Error('Could not obtain a valid Zoho access token — check ZOHO_REFRESH_TOKEN in .env');
+  }
+
+  const { data } = await axios.get(`${zohoApiUrl()}/invoice/v3/invoices`, {
+    params: { organization_id: orgId, customer_id: customerId },
+    headers: { Authorization: `Zoho-oauthtoken ${token}` },
+  });
+
+  if (data.code !== 0) {
+    throw new Error(data.message || `Zoho returned error code ${data.code} while listing invoices`);
+  }
+
+  return data.invoices ?? [];
+}
+
+module.exports = { createInvoice, getInvoice, getInvoicesByCustomer };

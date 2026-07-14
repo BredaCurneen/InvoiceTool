@@ -16,4 +16,7 @@ router.get('/get/:invoiceNumber', invoiceController.getInvoice);
 // come from the frontend. Angular will be updated to POST separately.
 router.post('/xml/:invoiceId', invoiceController.getInvoiceXml);
 
+// GET /invoices/by-customer/:customerId
+router.get('/by-customer/:customerId', invoiceController.getInvoicesByCustomer);
+
 module.exports = router;

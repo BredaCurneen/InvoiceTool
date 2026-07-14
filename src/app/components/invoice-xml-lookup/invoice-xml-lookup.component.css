@@ -17,7 +17,7 @@
 /* ── Card header ─────────────────────────────────────────── */
 
 .card-header {
-  background: linear-gradient(135deg, #e8072d 0%, #9b0a1e 100%);
+  background: linear-gradient(135deg, #4707e8 0%, #1b0a9b 100%);
   color: white;
   padding: 1.5rem 2rem;
 }
@@ -65,7 +65,7 @@
 
 .search-input:focus {
   outline: none;
-  border-color: #e8072d;
+  border-color: #1b0a9b;
   box-shadow: 0 0 0 3px rgba(232, 7, 45, 0.12);
   background: #fff;
 }
@@ -96,7 +96,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: linear-gradient(135deg, #e8072d 0%, #9b0a1e 100%);
+  background: linear-gradient(135deg, #4707e8 0%, #1b0a9b 100%);
   color: white;
   border: none;
   padding: 0.65rem 1.5rem;
@@ -106,7 +106,7 @@
   cursor: pointer;
   white-space: nowrap;
   transition: opacity 0.2s, transform 0.1s;
-  box-shadow: 0 2px 8px rgba(232, 7, 45, 0.3);
+  box-shadow: 0 2px 8px rgba(44, 7, 232, 0.3);
 }
 
 .btn-search:not(:disabled):hover {

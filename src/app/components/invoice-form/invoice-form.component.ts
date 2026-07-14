@@ -86,7 +86,9 @@ export class InvoiceFormComponent {
     return this.subtotal + this.vatTotal;
   }
 
-  onSubmit(): void {
+  onSubmit(event: Event): void {
+    event.preventDefault();
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

@@ -7,7 +7,8 @@
       <p>Complete the fields below and click <strong>Create Invoice</strong> to submit to Zoho.</p>
     </div>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+ <form [formGroup]="form" (ngSubmit)="onSubmit($event)" novalidate>
+
 
       <!-- ── Customer ─────────────────────────────────── -->
       <section class="form-section">
@@ -150,7 +151,13 @@
 
                 <div class="cell line-total">
                   {{ form.get('invoice_currency')?.value }}
-                  {{ (((item.value.rate ?? 0) * (item.value.quantity ?? 0)) * (1 + (item.value.tax_rate ?? 0) / 100)).toFixed(2) }}
+                  {{ 
+                    (
+                    ((+item.value.rate || 0) * (+item.value.quantity || 0)) *
+                    (1 + (+item.value.tax_rate || 0) / 100)
+                    ).toFixed(2) 
+                  }}
+
                 </div>
 
                 <div class="cell remove-cell">
@@ -180,19 +187,19 @@
           <div class="totals-row">
             <span class="totals-label">Subtotal (ex. VAT)</span>
             <span class="totals-value">
-              {{ form.get('invoice_currency')?.value }} {{ subtotal.toFixed(2) }}
+             {{ form.get('invoice_currency')?.value }} {{ (subtotal).toFixed(2) }}
             </span>
           </div>
           <div class="totals-row">
             <span class="totals-label">VAT</span>
             <span class="totals-value">
-              {{ form.get('invoice_currency')?.value }} {{ vatTotal.toFixed(2) }}
+              {{ form.get('invoice_currency')?.value }} {{ (vatTotal).toFixed(2) }}
             </span>
           </div>
           <div class="totals-row grand">
             <span class="totals-label">Total (incl. VAT)</span>
             <span class="totals-value grand">
-              {{ form.get('invoice_currency')?.value }} {{ grandTotal.toFixed(2) }}
+              {{ form.get('invoice_currency')?.value }} {{ (grandTotal).toFixed(2) }}
             </span>
           </div>
         </div>

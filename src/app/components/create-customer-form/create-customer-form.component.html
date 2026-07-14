@@ -1,215 +1,288 @@
-<div class="customer-container">
-  <div class="customer-card">
+<div class="customers-page">
 
-    <!-- ── Header ─────────────────────────────────────────── -->
-    <div class="card-header">
-      <h2>New Customer</h2>
-      <p>Creates a Zoho contact via the backend. Fields marked <strong>*</strong> are required.</p>
+  <!-- ── Page header ─────────────────────────────────────────── -->
+  <div class="page-header">
+    <div>
+      <h2>Customers</h2>
+      <p>Select a customer to view invoices and download UBL XML.</p>
     </div>
+  </div>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <!-- ── XML error banner ────────────────────────────────────── -->
+  @if (xmlError) {
+    <div class="alert alert-error" role="alert">
+      <strong>✗</strong> XML error: {{ xmlError }}
+    </div>
+  }
 
-      <!-- ── Section 1: Basic Info ───────────────────────── -->
-      <section class="form-section">
-        <h3 class="section-label">Basic Information</h3>
+  <!-- ── Split panel ─────────────────────────────────────────── -->
+  <div class="split-panel">
 
-        <div class="field-row two-col">
-
-          <div class="form-group">
-            <label for="contact_name">
-              Contact Name <span class="required">*</span>
-            </label>
-            <input
-              id="contact_name"
-              type="text"
-              formControlName="contact_name"
-              placeholder="e.g. Jane Doe"
-              class="form-control"
-              [class.is-invalid]="form.get('contact_name')?.invalid && form.get('contact_name')?.touched"
-            />
-            @if (form.get('contact_name')?.invalid && form.get('contact_name')?.touched) {
-              <span class="field-error">Contact name is required</span>
-            }
-          </div>
-
-          <div class="form-group">
-            <label for="company_name">Company Name</label>
-            <input
-              id="company_name"
-              type="text"
-              formControlName="company_name"
-              placeholder="e.g. Acme Ltd"
-              class="form-control"
-            />
-          </div>
-
-        </div>
-      </section>
-
-      <!-- ── Section 2: Billing Address ─────────────────── -->
-      <section class="form-section" formGroupName="billing_address">
-        <h3 class="section-label">
-          Billing Address <span class="section-label-optional">(optional)</span>
-        </h3>
-
-        <!-- Street -->
-        <div class="form-group mb-row">
-          <label for="address">Street Address</label>
-          <input
-            id="address"
-            type="text"
-            formControlName="address"
-            placeholder="123 Main Street"
-            class="form-control"
-          />
-        </div>
-
-        <!-- City + State -->
-        <div class="field-row two-col mb-row">
-          <div class="form-group">
-            <label for="city">City</label>
-            <input
-              id="city"
-              type="text"
-              formControlName="city"
-              placeholder="Dublin"
-              class="form-control"
-            />
-          </div>
-          <div class="form-group">
-            <label for="state">State / Province</label>
-            <input
-              id="state"
-              type="text"
-              formControlName="state"
-              placeholder="Leinster"
-              class="form-control"
-            />
-          </div>
-        </div>
-
-        <!-- Zip + Country -->
-        <div class="field-row two-col">
-          <div class="form-group">
-            <label for="zip">Zip / Postal Code</label>
-            <input
-              id="zip"
-              type="text"
-              formControlName="zip"
-              placeholder="D01 AB23"
-              class="form-control"
-            />
-          </div>
-          <div class="form-group">
-            <label for="country">Country</label>
-            <input
-              id="country"
-              type="text"
-              formControlName="country"
-              placeholder="Ireland"
-              class="form-control"
-            />
-          </div>
-        </div>
-
-      </section>
-
-      <!-- ── Section 3: Contact Persons ─────────────────── -->
-      <section class="form-section">
-        <h3 class="section-label">Contact Persons</h3>
-
-        <div formArrayName="contact_persons">
-          @for (person of contactPersons.controls; track $index) {
-            <div [formGroupName]="$index" class="person-card">
-
-              <div class="person-card-header">
-                <span class="person-index">Person {{ $index + 1 }}</span>
-                <button
-                  type="button"
-                  class="btn-remove"
-                  (click)="removePerson($index)"
-                  [disabled]="contactPersons.length === 1"
-                  title="Remove contact person"
-                  aria-label="Remove contact person"
-                >✕</button>
-              </div>
-
-              <div class="field-row three-col">
-
-                <div class="form-group">
-                  <label>First Name <span class="required">*</span></label>
-                  <input
-                    type="text"
-                    formControlName="first_name"
-                    placeholder="Jane"
-                    class="form-control"
-                    [class.is-invalid]="personAt($index).get('first_name')?.invalid && personAt($index).get('first_name')?.touched"
-                  />
-                  @if (personAt($index).get('first_name')?.invalid && personAt($index).get('first_name')?.touched) {
-                    <span class="field-error">First name is required</span>
-                  }
-                </div>
-
-                <div class="form-group">
-                  <label>Last Name</label>
-                  <input
-                    type="text"
-                    formControlName="last_name"
-                    placeholder="Doe"
-                    class="form-control"
-                  />
-                </div>
-
-                <div class="form-group">
-                  <label>Email <span class="required">*</span></label>
-                  <input
-                    type="email"
-                    formControlName="email"
-                    placeholder="jane@example.com"
-                    class="form-control"
-                    [class.is-invalid]="personAt($index).get('email')?.invalid && personAt($index).get('email')?.touched"
-                  />
-                  @if (personAt($index).get('email')?.errors?.['required'] && personAt($index).get('email')?.touched) {
-                    <span class="field-error">Email is required</span>
-                  }
-                  @if (personAt($index).get('email')?.errors?.['email'] && personAt($index).get('email')?.touched) {
-                    <span class="field-error">Enter a valid email address</span>
-                  }
-                </div>
-
-              </div>
-            </div>
-          }
-        </div>
-
-        <button type="button" class="btn-add" (click)="addPerson()">
-          + Add Contact Person
-        </button>
-      </section>
-
-      <!-- ── Status Messages ─────────────────────────────── -->
-      @if (successMessage) {
-        <div class="alert alert-success" role="alert">
-          <strong>✓</strong> {{ successMessage }}
-        </div>
-      }
-      @if (errorMessage) {
-        <div class="alert alert-error" role="alert">
-          <strong>✗</strong> {{ errorMessage }}
-        </div>
-      }
-
-      <!-- ── Submit ──────────────────────────────────────── -->
-      <div class="form-actions">
-        <button type="submit" class="btn-submit" [disabled]="isSubmitting">
-          @if (isSubmitting) {
-            <span class="spinner"></span> Creating…
-          } @else {
-            Create Customer
-          }
-        </button>
+    <!-- Left: customer list + New Customer button -->
+    <div class="panel-left">
+      <div class="panel-heading">
+        <span>All Customers</span>
+        @if (isLoadingCustomers) { <span class="spinner-sm"></span> }
       </div>
 
-    </form>
+      @if (customerError) {
+        <div class="panel-error">{{ customerError }}</div>
+      }
+      @if (!isLoadingCustomers && customers.length === 0 && !customerError) {
+        <div class="empty-state">No customers found.</div>
+      }
+
+      <ul class="item-list">
+        @for (c of customers; track c.contact_id) {
+          <li
+            class="customer-item"
+            [class.active]="selectedCustomer?.contact_id === c.contact_id && rightPanelMode === 'invoices'"
+            [class.active-detail]="detailedCustomer?.contact_id === c.contact_id && rightPanelMode === 'details'"
+            (click)="selectCustomer(c)"
+          >
+            <div class="customer-item-body">
+              <span class="item-name">{{ c.contact_name }}</span>
+              <span class="item-sub">{{ c.company_name || c.email || c.contact_id }}</span>
+            </div>
+            <button
+              class="btn-view-details"
+              (click)="viewDetails(c); $event.stopPropagation()"
+              title="View customer details"
+            >View Details</button>
+          </li>
+        }
+      </ul>
+
+      <!-- New Customer toggle at the bottom of the left panel -->
+      <div class="panel-footer">
+        <button class="btn-new-customer" (click)="toggleCreateForm()">
+          {{ showCreateForm ? '✕ Cancel' : '+ New Customer' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: customer details OR invoice list -->
+    <div class="panel-right">
+
+      <!-- Empty state: nothing selected yet -->
+      @if (rightPanelMode === 'empty') {
+        <div class="empty-state centered">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z"
+              stroke="#c8c8d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="14 2 14 8 20 8" stroke="#c8c8d8" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p>Select a customer or click <strong>View Details</strong></p>
+        </div>
+      }
+
+      <!-- Customer details panel -->
+      @if (rightPanelMode === 'details' && detailedCustomer) {
+        <div class="panel-heading">
+          <span>Customer Details</span>
+          <button class="btn-panel-close" (click)="rightPanelMode = 'empty'; detailedCustomer = null" title="Close">✕</button>
+        </div>
+        <div class="customer-details">
+          <div class="detail-row">
+            <span class="detail-label">Name</span>
+            <span class="detail-value">{{ detailedCustomer.contact_name }}</span>
+          </div>
+          @if (detailedCustomer.company_name) {
+            <div class="detail-row">
+              <span class="detail-label">Company</span>
+              <span class="detail-value">{{ detailedCustomer.company_name }}</span>
+            </div>
+          }
+          <div class="detail-row">
+            <span class="detail-label">Customer ID</span>
+            <span class="detail-value detail-mono">{{ detailedCustomer.contact_id }}</span>
+          </div>
+          @if (detailedCustomer.email) {
+            <div class="detail-row">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">{{ detailedCustomer.email }}</span>
+            </div>
+          }
+          @if (detailedCustomer.status) {
+            <div class="detail-row">
+              <span class="detail-label">Status</span>
+              <span class="detail-value">
+                <span class="inv-badge status-{{ detailedCustomer.status?.toLowerCase() }}">{{ detailedCustomer.status }}</span>
+              </span>
+            </div>
+          }
+          <div class="detail-actions">
+            <button class="btn-show-invoices" (click)="selectCustomer(detailedCustomer)">
+              View Invoices →
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Invoice list for selected customer -->
+      @if (rightPanelMode === 'invoices' && selectedCustomer) {
+        <div class="panel-heading">
+          <span>Invoices — <strong>{{ selectedCustomer.contact_name }}</strong></span>
+          @if (isLoadingInvoices) { <span class="spinner-sm"></span> }
+        </div>
+
+        @if (invoiceError) {
+          <div class="panel-error">{{ invoiceError }}</div>
+        }
+        @if (!isLoadingInvoices && invoices.length === 0 && !invoiceError) {
+          <div class="empty-state">No invoices found for this customer.</div>
+        }
+
+        <ul class="item-list">
+          @for (inv of invoices; track inv.invoice_id) {
+            <li
+              class="invoice-item"
+              [class.downloading]="downloadingInvoiceId === inv.invoice_id"
+              (click)="downloadXml(inv)"
+              title="Click to download UBL XML"
+            >
+              <div class="inv-row-main">
+                <span class="item-name">{{ inv.invoice_number }}</span>
+                <span class="inv-badge status-{{ inv.status?.toLowerCase() }}">{{ inv.status }}</span>
+              </div>
+              <div class="inv-row-meta">
+                <span class="inv-date">{{ inv.date }}</span>
+                <span class="inv-total">{{ inv.currency_code }} {{ inv.total?.toFixed(2) }}</span>
+                @if (downloadingInvoiceId === inv.invoice_id) {
+                  <span class="spinner-sm"></span>
+                } @else {
+                  <span class="download-hint">⬇ XML</span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+    </div>
+
   </div>
+
+  <!-- ── Create customer form (collapsible, below the list) ──── -->
+  @if (showCreateForm) {
+    <div class="create-form-panel">
+
+      <div class="form-panel-header">
+        <h3>New Customer</h3>
+        <p>Creates a Zoho contact. Fields marked <strong>*</strong> are required.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Basic Info -->
+        <section class="form-section">
+          <h3 class="section-label">Basic Information</h3>
+          <div class="field-row two-col">
+            <div class="form-group">
+              <label for="contact_name">Contact Name <span class="required">*</span></label>
+              <input id="contact_name" type="text" formControlName="contact_name"
+                placeholder="e.g. Jane Doe" class="form-control"
+                [class.is-invalid]="form.get('contact_name')?.invalid && form.get('contact_name')?.touched" />
+              @if (form.get('contact_name')?.invalid && form.get('contact_name')?.touched) {
+                <span class="field-error">Contact name is required</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="company_name">Company Name</label>
+              <input id="company_name" type="text" formControlName="company_name"
+                placeholder="e.g. Acme Ltd" class="form-control" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Billing Address -->
+        <section class="form-section" formGroupName="billing_address">
+          <h3 class="section-label">Billing Address <span class="section-label-optional">(optional)</span></h3>
+          <div class="form-group mb-row">
+            <label for="address">Street Address</label>
+            <input id="address" type="text" formControlName="address"
+              placeholder="123 Main Street" class="form-control" />
+          </div>
+          <div class="field-row two-col mb-row">
+            <div class="form-group">
+              <label for="city">City</label>
+              <input id="city" type="text" formControlName="city" placeholder="Dublin" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="state">State / Province</label>
+              <input id="state" type="text" formControlName="state" placeholder="Leinster" class="form-control" />
+            </div>
+          </div>
+          <div class="field-row two-col">
+            <div class="form-group">
+              <label for="zip">Zip / Postal Code</label>
+              <input id="zip" type="text" formControlName="zip" placeholder="D01 AB23" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="country">Country</label>
+              <input id="country" type="text" formControlName="country" placeholder="Ireland" class="form-control" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact Persons -->
+        <section class="form-section">
+          <h3 class="section-label">Contact Persons</h3>
+          <div formArrayName="contact_persons">
+            @for (person of contactPersons.controls; track $index) {
+              <div [formGroupName]="$index" class="person-card">
+                <div class="person-card-header">
+                  <span class="person-index">Person {{ $index + 1 }}</span>
+                  <button type="button" class="btn-remove" (click)="removePerson($index)"
+                    [disabled]="contactPersons.length === 1" title="Remove" aria-label="Remove contact person">✕</button>
+                </div>
+                <div class="field-row three-col">
+                  <div class="form-group">
+                    <label>First Name <span class="required">*</span></label>
+                    <input type="text" formControlName="first_name" placeholder="Jane" class="form-control"
+                      [class.is-invalid]="personAt($index).get('first_name')?.invalid && personAt($index).get('first_name')?.touched" />
+                    @if (personAt($index).get('first_name')?.invalid && personAt($index).get('first_name')?.touched) {
+                      <span class="field-error">Required</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" formControlName="last_name" placeholder="Doe" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label>Email <span class="required">*</span></label>
+                    <input type="email" formControlName="email" placeholder="jane@example.com" class="form-control"
+                      [class.is-invalid]="personAt($index).get('email')?.invalid && personAt($index).get('email')?.touched" />
+                    @if (personAt($index).get('email')?.errors?.['required'] && personAt($index).get('email')?.touched) {
+                      <span class="field-error">Email is required</span>
+                    }
+                    @if (personAt($index).get('email')?.errors?.['email'] && personAt($index).get('email')?.touched) {
+                      <span class="field-error">Invalid email</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+          <button type="button" class="btn-add" (click)="addPerson()">+ Add Contact Person</button>
+        </section>
+
+        <!-- Status messages -->
+        @if (successMessage) {
+          <div class="alert alert-success" role="alert"><strong>✓</strong> {{ successMessage }}</div>
+        }
+        @if (errorMessage) {
+          <div class="alert alert-error" role="alert"><strong>✗</strong> {{ errorMessage }}</div>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting">
+            @if (isSubmitting) { <span class="spinner"></span> Creating… } @else { Create Customer }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  }
+
 </div>

@@ -9,5 +9,5 @@ export const routes: Routes = [
   { path: 'invoices', component: InvoiceFormComponent },
   { path: 'invoices/lookup', component: InvoiceLookupComponent },
   { path: 'invoices/xml', component: InvoiceXmlLookupComponent },
-  { path: 'customers/create', component: CreateCustomerFormComponent },
+  { path: 'customers', component: CreateCustomerFormComponent },
 ];

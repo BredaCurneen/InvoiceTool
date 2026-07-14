@@ -66,4 +66,14 @@ async function createCustomer(req, res) {
   }
 }
 
-module.exports = { createCustomer };
+async function getCustomers(req, res) {
+  try {
+    const contacts = await customerService.getCustomers();
+    res.json({ contacts });
+  } catch (err) {
+    console.error('[GET /customers]', err);
+    res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = { createCustomer, getCustomers };
