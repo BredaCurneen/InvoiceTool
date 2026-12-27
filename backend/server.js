@@ -6,6 +6,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/auth.routes');
 const invoiceRoutes = require('./routes/invoice.routes');
 const customerRoutes = require('./routes/customers.routes');
+const userAuthRoutes = require('./routes/userAuth.routes');
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(express.json());
 app.use('/auth', authRoutes);
 app.use('/invoices', invoiceRoutes);
 app.use('/customers', customerRoutes);
+app.use('/user-auth', userAuthRoutes)
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 

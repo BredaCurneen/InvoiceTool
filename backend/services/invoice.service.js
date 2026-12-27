@@ -7,6 +7,19 @@ function zohoApiUrl() {
   return `https://www.zohoapis.${region}`;
 }
 
+// Zoho requires a pre-configured tax_id (Settings → Taxes) to store VAT on invoices.
+// tax_percentage alone is a read-only field that Zoho ignores on write.
+// Env var format: ZOHO_TAX_ID_23 for 23%, ZOHO_TAX_ID_13_5 for 13.5%, etc.
+// To find your tax IDs: GET https://www.zohoapis.<region>/invoice/v3/settings/taxes
+function buildTaxFields(taxRate) {
+  const envKey = `ZOHO_TAX_ID_${String(taxRate).replace('.', '_')}`;
+  const taxId = process.env[envKey];
+  if (taxId) return { tax_id: taxId };
+  // Fallback when no tax_id is configured — Zoho may not store the tax amount,
+  // but the invoice will still be created. Configure ZOHO_TAX_ID_* to fix this.
+  return { tax_percentage: taxRate };
+}
+
 /**
  * Creates an invoice in Zoho Invoice.
  *
@@ -48,7 +61,7 @@ line_items: (invoiceData.line_items || []).map(item => {
     rate,
     quantity,
     item_total: +netTotal.toFixed(2),
-    ...(hasTax ? { tax_percentage: taxRate, tax_type: 'tax' } : {})
+    ...(hasTax ? buildTaxFields(taxRate) : {})
   };
 }),
 
