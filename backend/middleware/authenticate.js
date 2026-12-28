@@ -17,12 +17,12 @@ function authenticate(req, res, next){
             process.env.JWT_SECRET
         );
 
-        request.user = decoded;
+        req.user = decoded;
 
         next();
     }catch(error){
         return res.status(401).json({
-            message: 'Invalis token'
+            message: 'Invalid token'
         });
     }
 }

@@ -38,6 +38,12 @@ async function register(req, res){
     }
 }
 
+function profile(req, res){
+    res.status(200).json({
+        user: req.user
+    });
+}
+
 async function test(req, res) {
     try {
         const result = await pool.query('SELECT * FROM users');
@@ -53,5 +59,7 @@ async function test(req, res) {
 
 module.exports ={
     register, 
-    login, test
+    login,
+    profile,
+    test
 }
