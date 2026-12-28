@@ -1,10 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const invoiceController = require('../controllers/invoice.controller');
+const authenticate = require('../middleware/authenticate');
+const authorise = require('../middleware/authorise');
 
 // Create a new invoice in Zoho
 // POST /invoices/create  { customer_id, line_items: [{ name, rate, quantity }] }
-router.post('/create', invoiceController.createInvoice);
+// Only authenticated ADMIN and STAFF users can create invoices 
+router.post('/create', authenticate, authorise('ADMIN', 'STAFF'), invoiceController.createInvoice);
 
 // Look up a Zoho invoice by its invoice number (e.g. INV-000001)
 // GET /invoices/get/:invoiceNumber
