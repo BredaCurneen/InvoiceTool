@@ -11,15 +11,15 @@ router.post('/create', authenticate, authorise('ADMIN', 'STAFF'), invoiceControl
 
 // Look up a Zoho invoice by its invoice number (e.g. INV-000001)
 // GET /invoices/get/:invoiceNumber
-router.get('/get/:invoiceNumber', invoiceController.getInvoice);
+router.get('/get/:invoiceNumber', authenticate, authorise('ADMIN', 'STAFF'), invoiceController.getInvoice);
 
 // Export a Zoho invoice as EN16931-compliant UBL XML.
 // POST body must include { line_items } from the original Angular payload —
 // Zoho does not return tax_percentage in its GET response, so tax data must
 // come from the frontend. Angular will be updated to POST separately.
-router.post('/xml/:invoiceId', invoiceController.getInvoiceXml);
+router.post('/xml/:invoiceId', authenticate, authorise('ADMIN', 'STAFF'), invoiceController.getInvoiceXml);
 
 // GET /invoices/by-customer/:customerId
-router.get('/by-customer/:customerId', invoiceController.getInvoicesByCustomer);
+router.get('/by-customer/:customerId', authenticate, authorise('ADMIN', 'STAFF'), invoiceController.getInvoicesByCustomer);
 
 module.exports = router;
