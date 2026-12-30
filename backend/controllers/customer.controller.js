@@ -49,7 +49,8 @@ async function createCustomer(req, res) {
     }))
   };
 
-  console.log("Sending to Zoho:", contactPayload);
+  //console.log("Sending to Zoho:", contactPayload);
+  console.log('Creating customer in Zoho Invoice');
 
   // ───────────────────────────────────────────────────────────────
   // 4. Call Zoho
