@@ -1,6 +1,7 @@
 const invoiceService = require('../services/invoice.service');
 const xmlService = require('../services/xml.service');
 const { computeEn16931Totals } = xmlService;
+const { createInvoiceSchema } = require('../validation/invoice.schema');
 
 /**
  * Computes EN16931-required tax subtotals and monetary totals from front-end line items.
@@ -74,34 +75,24 @@ function computeTotals(lineItems) {
  */
 async function createInvoice(req, res) {
   try {
-    const { customer_id, invoice_currency, tax_point_date, line_items } = req.body;
+        // Validate the request body
+    const validation = createInvoiceSchema.safeParse(req.body);
 
-    if (!customer_id) {
-      return res.status(400).json({ error: 'customer_id is required' });
+    if (!validation.success) {
+      return res.status(400).json({
+        error: 'Invalid invoice data',
+        details: validation.error.flatten()
+      });
     }
 
-    if (!Array.isArray(line_items) || line_items.length === 0) {
-      return res.status(400).json({ error: 'line_items must be a non-empty array' });
-    }
+    // Use validated data
+    const {
+      customer_id,
+      invoice_currency,
+      tax_point_date,
+      line_items
+    } = validation.data;
 
-    for (const [i, item] of line_items.entries()) {
-      if (!item.name) {
-        return res.status(400).json({ error: `line_items[${i}].name is required` });
-      }
-      if (item.rate === undefined || item.rate < 0) {
-        return res.status(400).json({ error: `line_items[${i}].rate must be >= 0` });
-      }
-      if (!item.quantity || item.quantity < 1) {
-        return res.status(400).json({ error: `line_items[${i}].quantity must be >= 1` });
-      }
-      if (item.tax_rate !== undefined && (item.tax_rate < 0 || item.tax_rate > 100)) {
-        return res.status(400).json({ error: `line_items[${i}].tax_rate must be between 0 and 100` });
-      }
-      const VALID_TAX_CATEGORIES = ['S', 'Z', 'E', 'AE', 'K', 'O'];
-      if (item.tax_category !== undefined && !VALID_TAX_CATEGORIES.includes(item.tax_category)) {
-        return res.status(400).json({ error: `line_items[${i}].tax_category must be one of: ${VALID_TAX_CATEGORIES.join(', ')}` });
-      }
-    }
 
     // *** computeEn16931Totals call site 1: POST /invoices/create ***
     const totals = computeEn16931Totals(line_items);

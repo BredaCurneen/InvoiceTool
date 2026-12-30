@@ -1,7 +1,5 @@
 const userAuthService = require('../services/userAuth.service');
 
-const pool = require('../database/postgres');
-
 async function register(req, res){
     try{
         const result = await userAuthService.register(req.body);
@@ -44,22 +42,9 @@ function profile(req, res){
     });
 }
 
-async function test(req, res) {
-    try {
-        const result = await pool.query('SELECT * FROM users');
 
-        res.status(200).json(result.rows);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            error: error.message
-        });
-    }
-}
-
-module.exports ={
+module.exports = {
     register, 
     login,
-    profile,
-    test
+    profile
 }

@@ -5,9 +5,9 @@ const userAuthController = require('../controllers/userAuth.controller');
 const authenticate = require('../middleware/authenticate');
 const authorise = require('../middleware/authorise');
 
-router.post('/register', userAuthController.register);
+// Only ADMIN users can register new accounts
+router.post('/register', authenticate, authorise('ADMIN'), userAuthController.register);
 router.post('/login', userAuthController.login);
-router.get('/test', userAuthController.test);
 router.get('/profile', authenticate, userAuthController.profile);
 
 // Only ADMIN can access this route
