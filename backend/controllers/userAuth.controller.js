@@ -1,4 +1,5 @@
 const userAuthService = require('../services/userAuth.service');
+const { securityLog } = require('../utils/securityLogger');
 
 async function register(req, res){
     try{
@@ -26,9 +27,18 @@ async function register(req, res){
             password
         );
 
+        securityLog('LOGIN_SUCCESS',{
+            status: 200
+        });
+
         res.status(200).json(result);
 
     }catch(error){
+
+        securityLog('LOGIN_FAILED',{
+            status: 401
+        });
+
         res.status(400).json({
             error: error.message
         });

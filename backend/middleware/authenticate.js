@@ -1,10 +1,16 @@
 const jwt = require('jsonwebtoken');
+const { securityLog } = require('../utils/securityLogger');
 
 function authenticate(req, res, next){
     try{
         const authHeader = req.headers.authorization;
 
         if(!authHeader){
+
+            securityLog('UNAUTHORISED_ACCESS',{
+                status: 401
+            });
+            
             return res.status(401).json({
                 message: 'No token provided'
             })

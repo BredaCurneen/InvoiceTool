@@ -69,7 +69,7 @@ line_items: (invoiceData.line_items || []).map(item => {
 
   const body = new URLSearchParams({ JSONString: JSON.stringify(zohoPayload) });
 
-  console.log('Zoho createInvoice payload:', JSON.stringify(zohoPayload, null, 2));
+  // console.log('Zoho createInvoice payload:', JSON.stringify(zohoPayload, null, 2));
 
   const { data } = await axios.post(
     `${zohoApiUrl()}/invoice/v3/invoices`,
@@ -83,7 +83,7 @@ line_items: (invoiceData.line_items || []).map(item => {
     }
   );
 
-  console.log("ZOHO RESPONSE:", JSON.stringify(data, null, 2));
+  //console.log("ZOHO RESPONSE:", JSON.stringify(data, null, 2));
 
   // Zoho returns code 0 for success
   if (data.code !== 0) {

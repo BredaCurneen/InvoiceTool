@@ -1,4 +1,5 @@
 const customerService = require('../services/customer.service');
+const { securityLog } = require('../utils/securityLogger');
 
 async function createCustomer(req, res) {
   const body = req.body ?? {};
@@ -57,6 +58,12 @@ async function createCustomer(req, res) {
   // ───────────────────────────────────────────────────────────────
   try {
     const result = await customerService.createCustomer(contactPayload);
+
+    securityLog('CUSTOMER_CREATED', {
+      userId: req.user?.id,
+      status:201
+    });
+
     return res.status(201).json(result);
   } catch (err) {
     const status = err.zohoCode !== undefined ? 422 : 500;

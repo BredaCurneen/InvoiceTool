@@ -2,6 +2,7 @@ const invoiceService = require('../services/invoice.service');
 const xmlService = require('../services/xml.service');
 const { computeEn16931Totals } = xmlService;
 const { createInvoiceSchema } = require('../validation/invoice.schema');
+const { securityLog } = require('../utils/securityLogger');
 
 /**
  * Computes EN16931-required tax subtotals and monetary totals from front-end line items.
@@ -105,11 +106,17 @@ async function createInvoice(req, res) {
       ...totals,
     });
 
+    securityLog('INVOICE_CREATED', {
+      userId: req.user?.id,
+      status:201
+    });
+
     res.status(201).json({
       message: 'Invoice created successfully',
       invoice,
       totals,
     });
+
   } catch (err) {
     console.error('[POST /invoices/create]', err);
     res.status(500).json({ error: err.message });

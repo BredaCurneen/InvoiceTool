@@ -37,7 +37,7 @@ async function createCustomer(payload) {
     contact_persons: payload.contact_persons
   };
 
-  console.log("PAYLOAD:", contactPayload);
+  //console.log("PAYLOAD:", contactPayload);
 
   const formBody = new URLSearchParams({
     JSONString: JSON.stringify(contactPayload),
